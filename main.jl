@@ -36,12 +36,14 @@ function getstresspoints(geometry,params; npts = 250)
     for i = 1:1:(length(Fs)-1)
         Fs[i] = sum(dFs[i:end]) - dFs[i]/2
     end
-    Fs[end] = dFs[end]
+    Fs[end] = 0.0                      # nothing lies outboard of the tip
 
     sigmas = @. Fs / As
 
     return rs, sigmas,As
 end
+
+safetyfactor(sigmas, sigma_y) = sigma_y / maximum(sigmas)
 
 R = 0.1651
 
@@ -70,5 +72,7 @@ geometry = R, chordexpression, avgthicknessexpression
 params = rho, sigma_y, tipspeed
 
 rs, sigmas,As = getstresspoints(geometry,params)
+println("peak tensile stress $(round(maximum(sigmas) / 1e6; digits = 1)) MPa, safety factor ",
+        round(safetyfactor(sigmas, sigma_y); digits = 1), " (tension only: no bending or fatigue)")
 
 p = plot(rs,sigmas/1000000,ylims = (0,1.3*maximum(sigmas)/1000000),ylabel = "Stress (MPA)", xlabel = "Distance from Hub (m)")
