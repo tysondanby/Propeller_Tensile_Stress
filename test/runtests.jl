@@ -18,4 +18,13 @@ load_functions(joinpath(@__DIR__, "..", "main.jl"))
     # the shape functions pass through their three points
     f(x) = biquadraticfit(x, 0.0, 1.0, 0.3, 3.0, 1.0, 2.0)
     @test (f(0.0), f(0.3), f(1.0)) == (1.0, 3.0, 2.0)
+
+    # free tip
+    @test sigma[end] == 0
+    # the yield strength sets the safety factor; together with the cases above, every input acts on an output
+    @test safetyfactor(sigma, 62e6) ≈ 62e6 / sigma[1]
+    _, longer, _ = getstresspoints((1.1R, r -> 0.02, r -> 0.003), (rho, 62e6, tipspeed))
+    @test longer ≈ sigma                               # same tip speed: stress does not depend on radius
+    _, tapered, _ = getstresspoints((R, r -> 0.02 - 0.05r, r -> 0.003), (rho, 62e6, tipspeed))
+    @test tapered[1] < sigma[1]
 end

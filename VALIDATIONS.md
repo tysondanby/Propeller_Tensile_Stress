@@ -1,13 +1,15 @@
 # Validation report: Propeller_Tensile_Stress
 
 Tiers: 1 self-consistency, 2 empirical rules and formulas, 3 public test cases, 4 internal test cases (none yet).
-Results below were run on code commit `74bb0b1` on 2026-12-23.
+Results below were run on 2026-12-25 on the `review-fixes` branch. The repository is archived (see README.md).
+
+The tip tension was not zero (half an element's pull was left there); that was the whole of the error reported earlier.
 
 ## Summary
 
 | Model | Tier | Main evidence | Error against tolerance | Blocks the next tier |
 |---|---|---|---|---|
-| Centrifugal tensile stress along the blade (`getstresspoints`) | 2 | exact rotating uniform bar; scales with density and tip speed squared | 0.40 % of root stress at the default 250 points, allowed 0.5 % | A published spin test or a finite-element benchmark of a tapered blade |
+| Centrifugal tensile stress along the blade (`getstresspoints`) | 2 | exact rotating uniform bar; scales with density and tip speed squared | round-off (under 1e-12 of root stress), allowed 0.5 % | A published spin test or a finite-element benchmark of a tapered blade |
 
 ## How to run
 
@@ -22,7 +24,7 @@ Results below were run on code commit `74bb0b1` on 2026-12-23.
 
 **Reference.** stress(r) = rho omega^2 (R^2 - r^2) / 2, from the force balance of the part of the bar outside r.
 
-**Result.** Largest error: 4.17 % (25 points), 2.04 % (50), 1.01 % (100), 0.40 % (250), 0.20 % (500), 0.10 % (1000): first-order convergence.
+**Result.** Exact to round-off from 25 to 1000 points: the summation is the trapezoidal rule, exact for a uniform bar. A tapered blade has a discretisation error that this case does not measure.
 
 ![Uniform rotating bar (tier 2)](validation/figures/uniform_bar.png)
 
